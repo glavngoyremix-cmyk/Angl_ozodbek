@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>СРС по английскому языку — Тилабаев Озодбек</title>
+<style>
+  body {
+    font-family: "Poppins", Arial, sans-serif;
+    background-image: url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80');
+    background-size: cover;
+    background-position: center;
+    color: #222;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  .container {
+    background: rgba(255,255,255,0.9);
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    width: 90%;
+    max-width: 420px;
+    padding: 25px 20px;
+  }
+  h2 { text-align: center; font-size: 1.2em; }
+  .question { margin-bottom: 20px; }
+  label { display: block; margin: 6px 0; }
+  input[type="radio"] { margin-right: 6px; transform: scale(1.2); }
+  button {
+    background: linear-gradient(90deg, #2196f3, #673ab7);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 1em;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 15px;
+  }
+  #result { text-align: center; font-size: 1.1em; margin-top: 20px; }
+  input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    font-size: 1em;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+  <div id="start">
+    <h2>Добро пожаловать на СРС по английскому языку! 🇬🇧</h2>
+    <p>Введите своё имя:</p>
+    <input type="text" id="username" placeholder="Ваше имя">
+    <button onclick="startQuiz()">Начать 🚀</button>
+  </div>
+
+  <div id="quiz" style="display:none;"></div>
+  <div id="resultScreen" style="display:none;">
+    <h2>Результаты</h2>
+    <p id="result"></p>
+    <button onclick="location.reload()">Пройти заново 🔁</button>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec"; // вставь сюда свой URL
+
+const quizData = [
+  {q:"to wake up", a:"просыпаться", o:["просыпаться","завтракать","читать","спать"]},
+  {q:"to take a shower", a:"принимать душ", o:["принимать душ","умывать лицо","бриться","идти в школу"]},
+  {q:"to have breakfast", a:"завтракать", o:["обедать","завтракать","ужинать","спать"]},
+  {q:"to go to school", a:"идти в школу", o:["идти в школу","идти домой","гулять","читать книгу"]},
+  {q:"to study", a:"учиться", o:["спать","учиться","играть","смеяться"]},
+  {q:"to eat lunch", a:"обедать", o:["обедать","завтракать","готовить","танцевать"]},
+  {q:"to do homework", a:"делать домашнее задание", o:["гулять","делать домашнее задание","петь","играть"]},
+  {q:"to watch TV", a:"смотреть телевизор", o:["читать","смотреть телевизор","учиться","спать"]},
+  {q:"to go to bed", a:"ложиться спать", o:["ложиться спать","просыпаться","гулять","учиться"]},
+  {q:"to read a book", a:"читать книгу", o:["читать книгу","играть","танцевать","петь"]},
+  {q:"to write", a:"писать", o:["читать","писать","пить","бегать"]},
+  {q:"to listen to music", a:"слушать музыку", o:["слушать музыку","читать","танцевать","спать"]},
+  {q:"teacher", a:"учитель", o:["учитель","ученик","врач","певец"]},
+  {q:"student", a:"ученик", o:["ученик","учитель","родитель","друг"]},
+  {q:"homework", a:"домашнее задание", o:["домашнее задание","игра","фильм","завтрак"]},
+  {q:"lesson", a:"урок", o:["урок","каникулы","дом","спорт"]},
+  {q:"classroom", a:"класс", o:["класс","магазин","кафе","больница"]},
+  {q:"break", a:"перерыв", o:["перерыв","работа","урок","тест"]},
+  {q:"pen", a:"ручка", o:["карандаш","ручка","линейка","тетрадь"]},
+  {q:"pencil", a:"карандаш", o:["ручка","карандаш","мел","маркер"]},
+  {q:"eraser", a:"ластик", o:["ластик","ножницы","стол","линейка"]},
+  {q:"book", a:"книга", o:["тетрадь","книга","газета","журнал"]},
+  {q:"notebook", a:"тетрадь", o:["тетрадь","пенал","сумка","карандаш"]},
+  {q:"schoolbag", a:"школьная сумка", o:["школьная сумка","стол","книга","парта"]},
+  {q:"desk", a:"парта", o:["парта","диван","шкаф","стул"]},
+  {q:"chair", a:"стул", o:["стул","парта","шкаф","диван"]},
+  {q:"blackboard", a:"доска", o:["доска","окно","дверь","лампа"]},
+  {q:"to draw", a:"рисовать", o:["рисовать","читать","петь","бегать"]},
+  {q:"to run", a:"бегать", o:["плавать","бегать","летать","гулять"]},
+  {q:"to swim", a:"плавать", o:["бегать","плавать","летать","рисовать"]},
+  {q:"to play football", a:"играть в футбол", o:["играть в футбол","играть на пианино","петь","читать"]},
+  {q:"to sing", a:"петь", o:["петь","рисовать","спать","бегать"]},
+  {q:"to dance", a:"танцевать", o:["танцевать","читать","писать","учиться"]},
+  {q:"to cook", a:"готовить", o:["готовить","есть","гулять","спать"]},
+  {q:"to clean", a:"убирать", o:["убирать","играть","пить","читать"]},
+  {q:"to wash", a:"мыть", o:["мыть","готовить","спать","учить"]},
+  {q:"to laugh", a:"смеяться", o:["смеяться","плакать","спать","учиться"]},
+  {q:"to cry", a:"плакать", o:["плакать","смеяться","гулять","спать"]},
+  {q:"to smile", a:"улыбаться", o:["улыбаться","грустить","петь","учиться"]},
+  {q:"to travel", a:"путешествовать", o:["путешествовать","спать","читать","играть"]}
+];
+
+let current = 0;
+let score = 0;
+let username = "";
+
+function shuffle(arr){ return arr.sort(()=>Math.random()-0.5); }
+
+function startQuiz(){
+  username = document.getElementById("username").value.trim();
+  if(!username){alert("Введите имя!");return;}
+  document.getElementById("start").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  shuffle(quizData);
+  showQuestion();
+}
+
+function showQuestion(){
+  const quiz=document.getElementById("quiz");
+  quiz.innerHTML="";
+  const item=quizData[current];
+  const opts=shuffle([...item.o]);
+  const div=document.createElement("div");
+  div.className="question";
+  div.innerHTML=`<p><b>${current+1}/${quizData.length}.</b> ${item.q}</p>`+
+    opts.map(o=>`<label><input type="radio" name="ans" value="${o}"> ${o}</label>`).join("");
+  quiz.appendChild(div);
+  const btn=document.createElement("button");
+  btn.textContent=current<quizData.length-1?"Далее ▶️":"Показать результат ✅";
+  btn.onclick=nextQuestion;
+  quiz.appendChild(btn);
+}
+
+function nextQuestion(){
+  const checked=document.querySelector('input[name="ans"]:checked');
+  if(!checked){alert("Выберите ответ!");return;}
+  if(checked.value===quizData[current].a) score++;
+  current++;
+  if(current<quizData.length){
+    showQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+async function finishQuiz(){
+  document.getElementById("quiz").style.display="none";
+  const percent=Math.round((score/quizData.length)*100);
+  let mark=percent>=90?"Отлично 💪":percent>=70?"Хорошо 👍":percent>=50?"Неплохо 🙂":"Нужно повторить 😅";
+  document.getElementById("resultScreen").style.display="block";
+  document.getElementById("result").innerHTML=
+    `<b>${username}</b>, правильных ответов: ${score}/${quizData.length} (${percent}%)<br>${mark}`;
+  const data={name:username,score,percent};
+  try {
+    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  } catch(e){console.error(e);}
+}
+</script>
+</body>
+</html>
